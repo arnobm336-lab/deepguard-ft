@@ -17,6 +17,7 @@ function Bar({ label, value, color }: { label: string; value: number; color: str
 export default function ResultsCard({ result, previewUrl }: { result: ImageResult; previewUrl: string }) {
   const [showCam, setShowCam] = useState(false);
   const fake = result.prediction === "FAKE";
+  const uncertain = result.prediction === "UNCERTAIN";
   return (
     <article className="glass p-5" aria-label={`Result for ${result.filename}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -31,10 +32,10 @@ export default function ResultsCard({ result, previewUrl }: { result: ImageResul
         </div>
       ) : (
         <>
-          <div className={`mt-4 flex items-center justify-between rounded-xl border p-4 ${fake ? "border-orange-400/40 bg-orange-400/10" : "border-emerald-400/40 bg-emerald-400/10"}`}>
+          <div className={`mt-4 flex items-center justify-between rounded-xl border p-4 ${fake ? "border-orange-400/40 bg-orange-400/10" : uncertain ? "border-amber-400/40 bg-amber-400/10" : "border-emerald-400/40 bg-emerald-400/10"}`}>
             <div className="flex items-center gap-3">
-              {fake ? <AlertTriangle className="h-7 w-7 text-orange-300" aria-hidden /> : <ShieldCheck className="h-7 w-7 text-emerald-300" aria-hidden />}
-              <span className={`text-2xl font-extrabold ${fake ? "text-orange-300" : "text-emerald-300"}`}>{result.prediction}</span>
+              {fake || uncertain ? <AlertTriangle className={`h-7 w-7 ${fake ? "text-orange-300" : "text-amber-300"}`} aria-hidden /> : <ShieldCheck className="h-7 w-7 text-emerald-300" aria-hidden />}
+              <span className={`text-2xl font-extrabold ${fake ? "text-orange-300" : uncertain ? "text-amber-300" : "text-emerald-300"}`}>{result.prediction}</span>
             </div>
             <div className="text-right"><p className="text-2xl font-bold text-white">{result.confidence?.toFixed(1)}%</p><p className="text-xs text-slate-400">confidence</p></div>
           </div>
@@ -42,6 +43,11 @@ export default function ResultsCard({ result, previewUrl }: { result: ImageResul
             <Bar label="REAL probability" value={result.probabilities?.real ?? 0} color="bg-emerald-400" />
             <Bar label="FAKE probability" value={result.probabilities?.fake ?? 0} color="bg-orange-400" />
           </div>
+          {uncertain && (
+            <p className="mt-2 text-xs text-amber-200/80">
+              Too close to call: this image may come from a source or generator the model was not trained on.
+            </p>
+          )}
           <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
             <div><dt className="text-slate-400">Face detection</dt><dd className="font-medium text-white">{result.face_detected ? "Face found" : "No face"}</dd></div>
             <div><dt className="text-slate-400">Processing time</dt><dd className="font-medium text-white">{result.processing_time_ms} ms</dd></div>

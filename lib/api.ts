@@ -34,7 +34,7 @@ export interface ImageResult {
   image_id: number;
   filename: string;
   success: boolean;
-  prediction: "REAL" | "FAKE" | null;
+  prediction: "REAL" | "FAKE" | "UNCERTAIN" | null;
   confidence: number | null;
   probabilities: { real: number; fake: number } | null;
   face_detected: boolean;
